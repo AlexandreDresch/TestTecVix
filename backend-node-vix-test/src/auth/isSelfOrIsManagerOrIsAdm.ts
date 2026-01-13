@@ -11,11 +11,15 @@ export const isSelfOrIsManagerOrIsAdm = (
   next: NextFunction,
 ) => {
   const user = req.user as user;
-  const idUserFromParams = Number(req.params.idUser);
-  // Logic to check if the user is self, manager, or admin
+  const idUserFromParams = req.params.idUser;
 
-  if (user.role !== "admin" && user.role !== "manager") {
-    throw new AppError(ERROR_MESSAGE.UNAUTHORIZED, STATUS_CODE.UNAUTHORIZED);
+  if (user.role === "admin" || user.role === "manager") {
+    return next();
   }
-  return next();
+
+  if (user.idUser === idUserFromParams) {
+    return next();
+  }
+
+  throw new AppError(ERROR_MESSAGE.UNAUTHORIZED, STATUS_CODE.UNAUTHORIZED);
 };
